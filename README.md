@@ -1,5 +1,7 @@
 # Perler Bead Pattern Designer
 
+https://mrmanmatt.github.io/Bead-Pattern-Designer/
+
 A lightweight, browser-based tool for creating Perler bead (fuse bead) patterns using a virtual pegboard.
 
 The application provides a simple visual editor where users can select colours, draw directly onto a bead-shaped grid, edit their designs and export finished patterns for use when building physical Perler bead projects.
