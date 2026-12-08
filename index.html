@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perler Bead Pattern Designer</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#202633;--muted:#687386;--line:#dce2ea;--accent:#4263eb;--accent-soft:#edf1ff;--shadow:0 8px 28px rgba(28,39,60,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 22px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1500px;margin:auto}
+h1{font-size:clamp(20px,3vw,27px);margin:0;font-weight:750;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+main{max-width:1500px;margin:0 auto;padding:0 18px 24px;display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);gap:16px;align-items:start}
+.panel,.workarea{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.panel{padding:16px}
+.section-title{font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.07em;color:#657086;margin:0 0 11px}
+.palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.swatch{border:2px solid transparent;border-radius:10px;padding:5px 3px 4px;background:#f7f8fa;cursor:pointer;min-width:0;color:#3b4350;font-size:10px;line-height:1.15}
+.swatch:hover{background:#eef1f6}
+.swatch.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent)}
+.chip{width:30px;height:30px;border-radius:50%;margin:0 auto 5px;border:1px solid #0002;box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 3px #0001}
+.toolrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+button,.filelabel{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);cursor:pointer;font-weight:600;text-align:center}
+button:hover,.filelabel:hover{background:#f4f6fa}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#3454d1}
+button.active-tool{border-color:var(--accent);background:var(--accent-soft);color:#2445c7}
+button:disabled{opacity:.4;cursor:not-allowed}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.custom-row{display:flex;gap:8px;align-items:center}
+input[type=color]{width:42px;height:38px;border:1px solid var(--line);border-radius:8px;background:white;padding:3px;cursor:pointer}
+.custom-row button{flex:1}
+.small{font-size:12px;color:var(--muted)}
+.workarea{padding:16px;min-width:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar-left,.toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted)}
+.board-wrap{background:#e9edf3;border:1px solid #d9e0e9;border-radius:12px;padding:clamp(8px,2vw,18px);display:flex;justify-content:center;overflow:auto}
+canvas{display:block;touch-action:none;max-width:100%;height:auto;cursor:crosshair;background:#fdfdfd;border-radius:4px;box-shadow:0 2px 10px #1b2b4517}
+.board-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:12px}
+input[type=number]{width:60px;border:1px solid var(--line);border-radius:7px;padding:7px}
+select{border:1px solid var(--line);border-radius:7px;padding:7px;background:white}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{font-size:13px}
+.footer-note{margin-top:12px;font-size:12px;color:var(--muted)}
+@media(max-width:850px){main{grid-template-columns:1fr}.panel{order:2}.workarea{order:1}.palette{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:14px 14px 10px}main{padding:0 10px 18px;gap:10px}.workarea,.panel{padding:11px}.palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.chip{width:27px;height:27px}.toolbar{align-items:flex-start}.toolbar-left,.toolbar-right{width:100%}.toolbar-right button{flex:1}.board-wrap{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Perler Bead Pattern Designer</h1><div class="sub">Build a bead-by-bead pattern, then export a clean reference image.</div></div>
+  <div class="status" id="headerCount">0 / 841 beads placed</div>
+</header>
+<main>
+  <aside class="panel">
+    <h2 class="section-title">Colours</h2>
+    <div class="palette" id="palette"></div>
+    <div style="margin-top:12px">
+      <div class="small" style="margin-bottom:7px">Add a custom colour</div>
+      <div class="custom-row"><input type="color" id="customColor" value="#8b5cf6" aria-label="Choose custom colour"><button id="addCustom">Add to palette</button></div>
+    </div>
+    <hr>
+    <h2 class="section-title">Drawing tools</h2>
+    <div class="toolrow">
+      <button id="drawTool" class="active-tool">✎ Draw</button>
+      <button id="eraseTool">⌫ Erase</button>
+    </div>
+    <div class="toolrow">
+      <button id="undoBtn" disabled>↶ Undo</button>
+      <button id="redoBtn" disabled>↷ Redo</button>
+    </div>
+    <div class="toolrow">
+      <button id="clearColour">Clear selected colour</button>
+      <button id="clearBoard">Clear whole board</button>
+    </div>
+    <div class="small">Choose a colour, then click or drag across beads. Erase removes individual beads. Undo and redo track your edits.</div>
+    <hr>
+    <h2 class="section-title">Board settings</h2>
+    <div class="toolrow" style="align-items:center">
+      <label class="small" for="boardSize">Board size</label>
+      <select id="boardSize"><option value="29" selected>29 × 29 (standard)</option><option value="14">14 × 14</option><option value="30">30 × 30</option><option value="48">48 × 48</option></select>
+    </div>
+    <div class="small">The standard square pegboard is represented as 29 rows × 29 columns. Each position is drawn as a round bead with a small gap.</div>
+    <hr>
+    <h2 class="section-title">Export pattern</h2>
+    <div class="actions">
+      <button class="primary" id="exportPng">⬇ Export PNG</button>
+      <button id="exportJson">Export pattern data</button>
+      <label class="filelabel" for="importJson">Import pattern data</label><input id="importJson" type="file" accept=".json,application/json" hidden>
+      <button id="printBtn">Print pattern</button>
+    </div>
+    <div class="footer-note">PNG export creates a high-resolution bead chart with row/column guides. Pattern data can be saved and reopened later.</div>
+  </aside>
+  <section class="workarea">
+    <div class="toolbar">
+      <div class="toolbar-left"><strong id="boardTitle">29 × 29 board</strong><span class="status">• Round bead grid</span></div>
+      <div class="toolbar-right"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fitBtn">Fit board</button></div>
+    </div>
+    <div class="board-wrap"><canvas id="board" width="870" height="870" aria-label="Perler bead design grid"></canvas></div>
+    <div class="board-meta"><span id="count">0 beads placed</span><span id="selectedLabel">Selected: Black</span><span>Tip: drag to draw a line of beads</span></div>
+  </section>
+</main>
+<script>
+(() => {
+const defaultPalette = [
+ ['Black','#171717'],['White','#ffffff'],['Grey','#8b9098'],['Light Grey','#c9cdd3'],['Red','#e53935'],
+ ['Dark Red','#a71930'],['Orange','#f57c00'],['Yellow','#ffdf00'],['Cream','#fff1c1'],['Lime','#a8cf38'],
+ ['Green','#258b45'],['Dark Green','#17633a'],['Mint','#83d9b5'],['Teal','#008c95'],['Sky Blue','#66c9ed'],
+ ['Blue','#2676d2'],['Dark Blue','#183d83'],['Purple','#8146b5'],['Pink','#f28bbd'],['Brown','#8b5638'],
+ ['Tan','#c99a65'],['Peach','#ffc6a5'],['Lavender','#c4a5ed'],['Navy','#26334f'],['Gold','#e9ad27']
+];
+let palette = defaultPalette.map(x=>({...{name:x[0],hex:x[1]}}));
+let size=29, beads=Array(size*size).fill(null), selected=0, tool='draw', zoom=1;
+let history=[], future=[], drawing=false, lastIndex=-1;
+const canvas=document.getElementById('board'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const cell=30, margin=15;
+function snapshot(){history.push(beads.slice());if(history.length>100)history.shift();future=[];updateButtons()}
+function updateButtons(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled=!future.length}
+function count(){const n=beads.filter(Boolean).length;$('count').textContent=`${n} bead${n===1?'':'s'} placed`;$('headerCount').textContent=`${n} / ${size*size} beads placed`}
+function renderPalette(){
+ const el=$('palette');el.innerHTML='';
+ palette.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i===selected?' active':'');b.title=c.name+' '+c.hex;b.innerHTML=`<div class="chip" style="background:${c.hex}"></div><span>${c.name}</span>`;b.onclick=()=>{selected=i;tool='draw';updateTools();renderPalette();$('selectedLabel').textContent='Selected: '+c.name};el.appendChild(b)});
+}
+function updateTools(){$('drawTool').classList.toggle('active-tool',tool==='draw');$('eraseTool').classList.toggle('active-tool',tool==='erase');canvas.style.cursor=tool==='erase'?'cell':'crosshair'}
+function draw(){
+ const total=margin*2+size*cell;canvas.width=total;canvas.height=total;
+ ctx.fillStyle='#fdfdfd';ctx.fillRect(0,0,total,total);
+ // Very light pegboard field
+ ctx.fillStyle='#f4f6f8';ctx.fillRect(margin-5,margin-5,size*cell+10,size*cell+10);
+ for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+  const idx=r*size+c,x=margin+c*cell+cell/2,y=margin+r*cell+cell/2,colour=beads[idx];
+  ctx.beginPath();ctx.arc(x,y,cell*.405,0,Math.PI*2);ctx.fillStyle=colour||'#fff';ctx.fill();
+  ctx.lineWidth=colour?1.1:1.4;ctx.strokeStyle=colour?'#0002':'#b9c1cc';ctx.stroke();
+  if(colour){ctx.beginPath();ctx.arc(x-cell*.09,y-cell*.10,cell*.20,0,Math.PI*2);ctx.fillStyle='#ffffff25';ctx.fill()}
+ }
+ ctx.fillStyle='#697386';ctx.font='10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let i=0;i<size;i++){if(i%5===0||size<=14){ctx.fillText(String(i+1),margin+i*cell+cell/2,7);ctx.fillText(String(i+1),7,margin+i*cell+cell/2)}}
+ count();
+ canvas.style.width=(total*zoom)+'px';canvas.style.height=(total*zoom)+'px';
+}
+function getIndex(e){
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*(canvas.width/rect.width),y=(e.clientY-rect.top)*(canvas.height/rect.height);
+ const c=Math.floor((x-margin)/cell),r=Math.floor((y-margin)/cell);
+ if(r<0||c<0||r>=size||c>=size)return -1;
+ const dx=(x-(margin+c*cell+cell/2))/(cell*.46),dy=(y-(margin+r*cell+cell/2))/(cell*.46);
+ return dx*dx+dy*dy<=1?r*size+c:-1;
+}
+function paint(i){if(i<0||i===lastIndex)return;lastIndex=i;const value=tool==='erase'?null:palette[selected].hex;if(beads[i]!==value){beads[i]=value;draw()}}
+canvas.addEventListener('pointerdown',e=>{const i=getIndex(e);if(i<0)return;snapshot();drawing=true;lastIndex=-1;canvas.setPointerCapture(e.pointerId);paint(i)});
+canvas.addEventListener('pointermove',e=>{if(drawing)paint(getIndex(e))});
+function stop(){drawing=false;lastIndex=-1}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+$('drawTool').onclick=()=>{tool='draw';updateTools()};$('eraseTool').onclick=()=>{tool='erase';updateTools()};
+$('undoBtn').onclick=()=>{if(!history.length)return;future.push(beads.slice());beads=history.pop();draw();updateButtons()};
+$('redoBtn').onclick=()=>{if(!future.length)return;history.push(beads.slice());beads=future.pop();draw();updateButtons()};
+$('clearColour').onclick=()=>{const colour=palette[selected].hex;if(!beads.includes(colour))return;snapshot();beads=beads.map(x=>x===colour?null:x);draw()};
+$('clearBoard').onclick=()=>{if(!beads.some(Boolean))return;if(!confirm('Clear every bead from this board?'))return;snapshot();beads.fill(null);draw()};
+$('addCustom').onclick=()=>{const hex=$('customColor').value.toLowerCase();let i=palette.findIndex(x=>x.hex.toLowerCase()===hex);if(i<0){palette.push({name:'Custom '+(palette.filter(x=>x.name.startsWith('Custom')).length+1),hex});i=palette.length-1}selected=i;tool='draw';renderPalette();updateTools();$('selectedLabel').textContent='Selected: '+palette[i].name};
+$('boardSize').onchange=e=>{const n=Number(e.target.value);if(n===size)return;if(!confirm(`Change to a ${n} × ${n} board? The current design will be cleared.`)){e.target.value=size;return}size=n;beads=Array(size*size).fill(null);history=[];future=[];$('boardTitle').textContent=`${size} × ${size} board`;updateButtons();draw()};
+$('zoomIn').onclick=()=>{zoom=Math.min(1.5,zoom+.1);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(.5,zoom-.1);draw()};$('fitBtn').onclick=()=>{zoom=1;draw()};
+function makeExportCanvas(){
+ const unit=32,pad=34,ec=document.createElement('canvas');ec.width=pad*2+size*unit;ec.height=pad*2+size*unit;const g=ec.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,ec.width,ec.height);
+ g.fillStyle='#252b36';g.font='bold 20px system-ui';g.textAlign='left';g.fillText(`Perler bead pattern — ${size} × ${size}`,pad,22);
+ for(let r=0;r<size;r++)for(let c=0;c<size;c++){let x=pad+c*unit+unit/2,y=pad+r*unit+unit/2,co=beads[r*size+c];g.beginPath();g.arc(x,y,unit*.41,0,Math.PI*2);g.fillStyle=co||'#fff';g.fill();g.lineWidth=1.2;g.strokeStyle=co?'#0003':'#aeb7c3';g.stroke()}
+ g.fillStyle='#596273';g.font='11px system-ui';g.textAlign='center';for(let i=0;i<size;i++){if(i%5===0||size<=14){g.fillText(i+1,pad+i*unit+unit/2,pad-9);g.fillText(i+1,pad-12,pad+i*unit+unit/2+4)}}
+ const used={};beads.forEach(x=>{if(x)used[x]=(used[x]||0)+1});let y=ec.height-10;g.textAlign='left';g.font='11px system-ui';const summary=Object.entries(used).map(([c,n])=>`${c.toUpperCase()} × ${n}`).join('    ');if(summary){g.fillText('Colours: '+summary.slice(0,180),pad,ec.height-10)}
+ return ec;
+}
+$('exportPng').onclick=()=>{const a=document.createElement('a');a.download=`perler-pattern-${size}x${size}.png`;a.href=makeExportCanvas().toDataURL('image/png');a.click()};
+$('exportJson').onclick=()=>{const data={format:'perler-pattern-v1',size,palette,beads};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`perler-pattern-${size}x${size}.json`;a.click();URL.revokeObjectURL(a.href)};
+$('importJson').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const d=JSON.parse(await file.text());if(d.format!=='perler-pattern-v1'||!Number.isInteger(d.size)||d.size<5||d.size>80||!Array.isArray(d.beads)||d.beads.length!==d.size*d.size)throw Error('This does not look like a valid pattern file.');if(!confirm('Import this pattern? It will replace the current board.'))return;snapshot();size=d.size;beads=d.beads;palette=Array.isArray(d.palette)?d.palette:palette;selected=0;$('boardSize').value=String(size);if(![14,29,30,48].includes(size)){const opt=document.createElement('option');opt.value=size;opt.textContent=`${size} × ${size}`;$('boardSize').appendChild(opt)}$('boardTitle').textContent=`${size} × ${size} board`;renderPalette();draw()}catch(err){alert('Could not import: '+err.message)}e.target.value=''};
+$('printBtn').onclick=()=>{const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the pattern.');return}const url=makeExportCanvas().toDataURL('image/png');w.document.write(`<html><head><title>Perler pattern</title><style>body{font-family:system-ui;text-align:center}img{max-width:95vw;max-height:88vh}</style></head><body><h2>Perler bead pattern — ${size} × ${size}</h2><img src="${url}"><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
+renderPalette();updateTools();draw();
+})();
+</script>
+</body>
+</html>
