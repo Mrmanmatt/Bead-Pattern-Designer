@@ -17,6 +17,18 @@
       "name": "Princess Donut",
       "file": "Princess-Donut.json",
       "description": "Princess Donut the Queen Anne Chonk"
+    },
+    {
+      "id": "skulls",
+      "name": "Skulls",
+      "file": "skulls.json",
+      "description": "Skulls pattern spanning two standard 29 × 29 pegboards vertically."
+    },
+    {
+      "id": "gingerbread-man",
+      "name": "Gingerbread Man",
+      "file": "gingerbread-man.json",
+      "description": "Gingerbread man pattern spanning six standard 29 × 29 pegboards in a 3 × 2 formation."
     }
   ]
 }
