@@ -24,7 +24,11 @@ Each template JSON contains `name`, `boardSize`, `boardCols`, `boardRows`, a `le
 
 To add a template, add its JSON file to `templates/` and add an entry to `manifest.json`. The app fetches the manifest and selected template from the same GitHub Pages site. An internet connection is required for the template library; editing and exporting remain client-side.
 
-### Included template
+### Included templates
+
+- **Carl** — a photo-converted character design on 2 × 2 standard pegboards. Bead colours and positions are approximate and can be refined in the editor.
+
+### Previously included template
 
 - **Xmas Tree** — a 58 × 29 design spanning two standard 29 × 29 pegboards side by side. Its editable bead layout was extracted from the supplied pattern image and stored as `templates/xmas-tree.json`.
 
