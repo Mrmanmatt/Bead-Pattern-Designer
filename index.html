@@ -121,6 +121,12 @@ select{border:1px solid var(--line);border-radius:7px;padding:7px;background:whi
     </select>
     <div class="small">Each board in the formation is a separate standard pegboard. The gaps between boards are shown in the editor and exports. Changing the size or formation clears the current design after confirmation.</div>
     <hr>
+    <h2 class="section-title">Template library</h2>
+    <div class="small" style="margin-bottom:7px">Load a ready-made design from the repository template folder.</div>
+    <select id="templateSelect" style="width:100%;margin-bottom:8px"><option value="">Loading templates…</option></select>
+    <button id="loadTemplate" style="width:100%;margin-bottom:7px">Load selected template</button>
+    <div id="templateStatus" class="small" role="status">Templates are fetched from GitHub Pages when online.</div>
+    <hr>
     <h2 class="section-title">Export pattern</h2>
     <div class="actions">
       <button class="primary" id="exportPng">⬇ Export PNG</button>
@@ -412,6 +418,41 @@ $('importJson').onchange=async e=>{
   history=[];future=[];selection.clear();updateSelectionButtons();updateButtons();renderPalette();draw();
  }catch(err){alert('Could not import: '+err.message)}e.target.value='';
 };
+async function refreshTemplateList(){
+ const select=$('templateSelect'),status=$('templateStatus');
+ try{
+  const response=await fetch('./templates/manifest.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const manifest=await response.json(),templates=Array.isArray(manifest.templates)?manifest.templates:[];
+  select.innerHTML='';
+  if(!templates.length){select.innerHTML='<option value="">No templates available</option>';status.textContent='No templates are listed yet.';return}
+  templates.forEach(t=>{const option=document.createElement('option');option.value=t.file;option.textContent=t.name;option.dataset.description=t.description||'';select.appendChild(option)});
+  status.textContent=templates.length+' template'+(templates.length===1?'':'s')+' available.';
+ }catch(error){select.innerHTML='<option value="">Templates unavailable</option>';status.textContent='Could not load templates. Check your internet connection and try refreshing.'}
+}
+$('loadTemplate').onclick=async()=>{
+ const file=$('templateSelect').value;if(!file)return;
+ try{
+  const response=await fetch('./templates/'+encodeURIComponent(file),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const t=await response.json();
+  if(!Array.isArray(t.rows)||!Number.isInteger(t.boardSize)||!Number.isInteger(t.boardCols)||!Number.isInteger(t.boardRows))throw new Error('Template metadata is invalid.');
+  const width=t.boardSize*t.boardCols,height=t.boardSize*t.boardRows;
+  if(t.rows.length!==height||t.rows.some(row=>typeof row!=='string'||row.length!==width))throw new Error('Template grid dimensions do not match its metadata.');
+  if(beads.some(Boolean)&&!confirm('Load this template? It will replace the current design. Export your current design first if you want to keep it.'))return;
+  const legend=t.legend||{},next=[];
+  for(const row of t.rows)for(const code of row){if(!(code in legend))throw new Error('Template contains an unknown colour code: '+code);next.push(legend[code])}
+  if(next.length!==width*height)throw new Error('Template bead data is incomplete.');
+  size=t.boardSize;boardCols=t.boardCols;boardRows=t.boardRows;beads=next;
+  palette=defaultPalette.map(x=>({name:x[0],hex:x[1]}));selected=palette.findIndex(x=>x.hex.toLowerCase()==='#258b45');if(selected<0)selected=0;
+  $('designName').value=t.name||'Imported Template';$('boardSize').value=String(size);
+  const formation=boardCols+'x'+boardRows;$('boardFormation').value=formation;
+  if(!$('boardFormation').querySelector('option[value="'+formation+'"]')){const opt=document.createElement('option');opt.value=formation;opt.textContent=boardCols+' × '+boardRows;$('boardFormation').appendChild(opt)}
+  history=[];future=[];selection.clear();clipboard=null;selectStart=null;selectCurrent=null;updateSelectionButtons();updateButtons();renderPalette();updateTools();draw();$('fitBtn').click();
+  $('templateStatus').textContent='Loaded "'+(t.name||'template')+'".';
+ }catch(error){alert('Could not load template: '+error.message)}
+};
+refreshTemplateList();
 $('printBtn').onclick=()=>{const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print the pattern.');return}const url=makeExportCanvas().toDataURL('image/png');w.document.write(`<html><head><title>${$('designName').value||'Perler pattern'}</title><style>body{font-family:system-ui;text-align:center}img{max-width:95vw;max-height:88vh}</style></head><body><h2>${$('designName').value||'My Perler Design'}</h2><img src="${url}"><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()};
 document.addEventListener('keydown',e=>{
  const tag=document.activeElement?.tagName;
