@@ -29,6 +29,12 @@
       "name": "Gingerbread Man",
       "file": "gingerbread-man.json",
       "description": "Gingerbread man pattern spanning six standard 29 × 29 pegboards in a 3 × 2 formation."
+    },
+    {
+      "id": "pallet-town",
+      "name": "Pallet Town",
+      "file": "pallet-town.json",
+      "description": "Original 165 × 152 Excel pixel-art map on a dedicated 6 × 6 standard-board workspace."
     }
   ]
 }
