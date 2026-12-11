@@ -5,6 +5,12 @@
       "name": "Xmas Tree",
       "file": "xmas-tree.json",
       "description": "A 58 × 29 Christmas tree pattern spanning two standard pegboards side by side."
+    },
+    {
+      "id": "carl",
+      "name": "Carl",
+      "file": "carl.json",
+      "description": "Photo-converted character design. Arranged on 2 × 2 standard 29 × 29 boards; bead colours and positions are an image-based approximation."
     }
   ]
 }
