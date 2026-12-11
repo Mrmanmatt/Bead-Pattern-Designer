@@ -436,20 +436,30 @@ $('loadTemplate').onclick=async()=>{
   const response=await fetch('./templates/'+encodeURIComponent(file),{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
   const t=await response.json();
-  if(!Array.isArray(t.rows)||!Number.isInteger(t.boardSize)||!Number.isInteger(t.boardCols)||!Number.isInteger(t.boardRows))throw new Error('Template metadata is invalid.');
-  const width=t.boardSize*t.boardCols,height=t.boardSize*t.boardRows;
-  if(t.rows.length!==height||t.rows.some(row=>typeof row!=='string'||row.length!==width))throw new Error('Template grid dimensions do not match its metadata.');
+  if(!Number.isInteger(t.boardSize)||!Number.isInteger(t.boardCols)||!Number.isInteger(t.boardRows))throw new Error('Template metadata is invalid.');
+  const width=t.boardSize*t.boardCols,height=t.boardSize*t.boardRows,total=width*height;
+  let next=[],nextPalette=[];
+  if(Array.isArray(t.rows)&&t.legend){
+   if(t.rows.length!==height||t.rows.some(row=>typeof row!=='string'||row.length!==width))throw new Error('Template grid dimensions do not match its metadata.');
+   for(const row of t.rows)for(const code of row){if(!(code in t.legend))throw new Error('Template contains an unknown colour code: '+code);next.push(t.legend[code])}
+   nextPalette=defaultPalette.map(x=>({name:x[0],hex:x[1]}));
+  }else if(Array.isArray(t.beads)&&Array.isArray(t.palette)){
+   if(t.beads.length!==total)throw new Error('Template bead count does not match its board dimensions.');
+   if(!t.palette.every(c=>c&&typeof c.name==='string'&&typeof c.hex==='string'&&/^#[0-9a-f]{6}$/i.test(c.hex)))throw new Error('Template palette is invalid.');
+   const validColours=new Set(t.palette.map(c=>c.hex.toLowerCase()));
+   if(t.beads.some(c=>c!==null&&(typeof c!=='string'||!validColours.has(c.toLowerCase()))))throw new Error('Template contains a bead colour missing from its palette.');
+   next=t.beads.slice();nextPalette=t.palette.map(c=>({name:c.name,hex:c.hex}));
+  }else throw new Error('Unsupported template format. Expected rows/legend or beads/palette data.');
+  if(next.length!==total)throw new Error('Template bead data is incomplete.');
   if(beads.some(Boolean)&&!confirm('Load this template? It will replace the current design. Export your current design first if you want to keep it.'))return;
-  const legend=t.legend||{},next=[];
-  for(const row of t.rows)for(const code of row){if(!(code in legend))throw new Error('Template contains an unknown colour code: '+code);next.push(legend[code])}
-  if(next.length!==width*height)throw new Error('Template bead data is incomplete.');
-  size=t.boardSize;boardCols=t.boardCols;boardRows=t.boardRows;beads=next;
-  palette=defaultPalette.map(x=>({name:x[0],hex:x[1]}));selected=palette.findIndex(x=>x.hex.toLowerCase()==='#258b45');if(selected<0)selected=0;
-  $('designName').value=t.name||'Imported Template';$('boardSize').value=String(size);
+  size=t.boardSize;boardCols=t.boardCols;boardRows=t.boardRows;beads=next;palette=nextPalette;
+  selected=palette.findIndex(c=>c.hex.toLowerCase()==='#258b45');if(selected<0)selected=0;
+  const designName=t.name||t.designName||'Imported Template';
+  $('designName').value=designName;$('boardSize').value=String(size);
   const formation=boardCols+'x'+boardRows;$('boardFormation').value=formation;
   if(!$('boardFormation').querySelector('option[value="'+formation+'"]')){const opt=document.createElement('option');opt.value=formation;opt.textContent=boardCols+' × '+boardRows;$('boardFormation').appendChild(opt)}
   history=[];future=[];selection.clear();clipboard=null;selectStart=null;selectCurrent=null;updateSelectionButtons();updateButtons();renderPalette();updateTools();draw();$('fitBtn').click();
-  $('templateStatus').textContent='Loaded "'+(t.name||'template')+'".';
+  $('templateStatus').textContent='Loaded "'+designName+'".';
  }catch(error){alert('Could not load template: '+error.message)}
 };
 refreshTemplateList();
