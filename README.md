@@ -4,121 +4,50 @@ https://mrmanmatt.github.io/Bead-Pattern-Designer/
 
 A lightweight, browser-based tool for creating Perler bead (fuse bead) patterns using a virtual pegboard.
 
-The application provides a simple visual editor where users can select colours, draw directly onto a bead-shaped grid, edit their designs and export finished patterns for use when building physical Perler bead projects.
-
-Designed to be easy to use on both desktop and mobile devices, with no installation, account or internet connection required.
-
 ## Features
 
-### 🎨 Colour Palette
-- Built-in palette containing 25 commonly used colours.
-- Select colours with a single click.
-- Add custom colours using a colour picker.
-- Visual indication of the currently selected colour.
+- Built-in 25-colour palette and custom colour picker.
+- Round, bead-shaped grid with click-to-place and drag-to-draw.
+- Eraser, undo/redo, clear-colour and clear-board tools.
+- Select, copy, paste, duplicate, delete and move groups of beads.
+- Keyboard and on-screen one-bead nudging.
+- Multiple standard pegboards arranged in formations.
+- Live bead inventory by colour.
+- Design names, PNG export, JSON export/import and print layout.
+- Template library: load ready-made patterns listed in the repository's `templates/manifest.json`.
 
-### 🧩 Pattern Editor
-- Standard 29 × 29 pegboard layout.
-- Individual beads represented as circular shapes rather than square pixels.
-- Click individual positions to place beads.
-- Click and drag to draw continuously across the board.
-- Dedicated eraser tool for removing individual beads.
-- Visual bead spacing to make patterns easier to follow when recreating them physically.
+## Template library
 
-### ✏️ Editing Tools
-- Undo previous actions.
-- Redo undone actions.
-- Clear all beads of the currently selected colour.
-- Clear the entire board.
-- Zoom in and out.
-- Reset zoom to the default view.
+Templates live in the repository's `templates/` folder. The app reads `templates/manifest.json`. Each manifest entry has an `id`, `name`, `file` and optional `description`.
 
-### 📐 Board Settings
-Available board sizes:
-- 14 × 14
-- 29 × 29 (standard)
-- 30 × 30
-- 48 × 48
+Each template JSON contains `name`, `boardSize`, `boardCols`, `boardRows`, a `legend` mapping single-character codes to hex colours (`.` represents an empty bead), and `rows` containing one string per grid row.
 
-Changing board size resets the current design after confirmation.
+To add a template, add its JSON file to `templates/` and add an entry to `manifest.json`. The app fetches the manifest and selected template from the same GitHub Pages site. An internet connection is required for the template library; editing and exporting remain client-side.
 
-### 📤 Export and Import
-- **PNG Export:** Generate a high-resolution image of the completed pattern, including bead positions and numbering guides.
-- **JSON Export:** Save the complete pattern, including board size, palette and bead placement.
-- **JSON Import:** Reload previously saved patterns and continue editing.
-- **Print:** Generate a print-friendly version of the finished pattern.
+### Included template
+
+- **Xmas Tree** — a 58 × 29 design spanning two standard 29 × 29 pegboards side by side. Its editable bead layout was extracted from the supplied pattern image and stored as `templates/xmas-tree.json`.
 
 ## Getting Started
 
-No installation or build process is required.
-
-1. Download or clone this repository.
-2. Open `perler_bead_pattern_designer.html` in a modern web browser.
-3. Select a colour from the palette.
-4. Click or drag across the board to place beads.
-5. Use the editing tools to refine your design.
-6. Export your finished pattern as a PNG or save it as JSON.
-
-## Hosting on GitHub Pages
-
-The application is entirely client-side and can be hosted directly using GitHub Pages.
-
-1. Upload `perler_bead_pattern_designer.html` to the repository.
-2. Optionally rename the file to `index.html` for easier access.
-3. Open repository **Settings → Pages**.
-4. Select the deployment branch and root folder.
-5. Save the settings.
-
-The application will then be accessible through the repository's GitHub Pages URL.
+1. Open the [GitHub Pages app](https://mrmanmatt.github.io/Bead-Pattern-Designer/).
+2. Draw your own pattern or choose a design from **Template library** and select **Load selected template**.
+3. Edit the pattern and use the live inventory to check bead quantities.
+4. Export the finished design as PNG or JSON, or print it.
 
 ## Technical Details
 
 | Component | Implementation |
 |---|---|
-| Frontend | HTML5 |
-| Styling | CSS3 |
-| Application logic | Vanilla JavaScript |
+| Frontend | HTML5, CSS3 and vanilla JavaScript |
 | Drawing engine | HTML5 Canvas |
-| Pattern storage | JSON |
+| Pattern storage | JSON and compact template row strings |
 | Image export | Canvas PNG export |
 | Dependencies | None |
-| Internet connection | Not required |
-
-### Design Principles
-
-- **Local-first:** All pattern creation and editing happens within the browser.
-- **No external dependencies:** No frameworks, libraries or third-party services are required.
-- **Portable:** The application is contained within a single HTML file.
-- **Simple workflow:** Designed around the physical process of recreating a bead pattern.
-- **Cross-device:** Responsive layout supports desktop, tablet and mobile browsers.
 
 ## Data and Privacy
 
-The application does not require an account or transmit pattern data to an external service.
-
-Patterns remain within the browser session unless explicitly exported by the user.
-
-JSON exports allow designs to be backed up, transferred between devices and reopened for further editing.
-
-## Future Development Ideas
-
-Potential enhancements for future releases:
-
-- Automatic colour inventory showing the number of beads required for each colour.
-- Support for different Perler bead colour ranges and manufacturer palettes.
-- Custom board dimensions.
-- Pattern resizing and cropping.
-- Copy, paste and fill tools.
-- Grid coordinates and improved row/column references.
-- Colour replacement across an entire pattern.
-- Export options optimised for printing.
-- Improved pattern statistics and bead counts.
-
-## Project Status
-
-**Current version:** Initial release
-
-A functional, lightweight pattern creation tool intended for personal use and further development.
+Pattern editing happens locally in the browser. Designs are not uploaded by the editor. The template library makes read-only requests to the repository's public GitHub Pages files to retrieve the manifest and selected template. Imported and edited patterns remain in the browser unless the user explicitly exports them.
 
 ---
-
 Created to make designing and recreating Perler bead projects easier.
