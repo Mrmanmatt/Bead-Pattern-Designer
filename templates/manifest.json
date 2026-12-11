@@ -1,0 +1,10 @@
+{
+  "templates": [
+    {
+      "id": "xmas-tree",
+      "name": "Xmas Tree",
+      "file": "xmas-tree.json",
+      "description": "A 58 × 29 Christmas tree pattern spanning two standard pegboards side by side."
+    }
+  ]
+}
