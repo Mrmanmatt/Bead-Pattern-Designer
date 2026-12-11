@@ -119,6 +119,7 @@ select{border:1px solid var(--line);border-radius:7px;padding:7px;background:whi
     <select id="boardFormation" style="width:100%;margin-bottom:9px">
       <option value="1x1" selected>1 × 1 — Single board</option><option value="2x1">2 × 1 — Two across</option><option value="1x2">1 × 2 — Two down</option><option value="2x2">2 × 2 — Four boards</option><option value="3x2">3 × 2 — Six boards</option><option value="2x3">2 × 3 — Six boards</option><option value="3x3">3 × 3 — Nine boards</option><option value="4x2">4 × 2 — Eight boards</option><option value="2x4">2 × 4 — Eight boards</option>
     </select>
+    <div id="templateBoardNote" class="small" style="display:none;margin:7px 0 0;padding:9px;background:#edf1ff;border-radius:8px">Pallet Town uses its own 6 × 6 standard-board workspace (165 × 152 original pixels). The normal board formation options are unchanged.</div>
     <div class="small">Each board in the formation is a separate standard pegboard. The gaps between boards are shown in the editor and exports. Changing the size or formation clears the current design after confirmation.</div>
     <hr>
     <h2 class="section-title">Template library</h2>
@@ -412,6 +413,7 @@ $('importJson').onchange=async e=>{
   if(!confirm('Import this design? It will replace the current design.'))return;
   snapshot();size=importedSize;boardCols=importedCols;boardRows=importedRows;beads=importedBeads;palette=Array.isArray(d.palette)?d.palette:palette;selected=0;
   $('designName').value=d.designName||'Imported Perler Design';
+  $('boardSize').parentElement.style.display='';$('boardFormation').style.display='';const formationLabel=document.querySelector('label[for="boardFormation"]');if(formationLabel)formationLabel.style.display='';$('templateBoardNote').style.display='none';
   if(![14,29,30,48].includes(size)&&!$('boardSize').querySelector(`option[value="${size}"]`)){const opt=document.createElement('option');opt.value=size;opt.textContent=`${size} × ${size}`;$('boardSize').appendChild(opt)}
   if(!$('boardFormation').querySelector(`option[value="${boardCols}x${boardRows}"]`)){const opt=document.createElement('option');opt.value=`${boardCols}x${boardRows}`;opt.textContent=`${boardCols} × ${boardRows}`;$('boardFormation').appendChild(opt)}
   $('boardSize').value=String(size);$('boardFormation').value=`${boardCols}x${boardRows}`;
@@ -456,8 +458,16 @@ $('loadTemplate').onclick=async()=>{
   selected=palette.findIndex(c=>c.hex.toLowerCase()==='#258b45');if(selected<0)selected=0;
   const designName=t.name||t.designName||'Imported Template';
   $('designName').value=designName;$('boardSize').value=String(size);
-  const formation=boardCols+'x'+boardRows;$('boardFormation').value=formation;
-  if(!$('boardFormation').querySelector('option[value="'+formation+'"]')){const opt=document.createElement('option');opt.value=formation;opt.textContent=boardCols+' × '+boardRows;$('boardFormation').appendChild(opt)}
+  const special=!!t.templateOnlyLayout;
+  $('boardSize').parentElement.style.display=special?'none':'';
+  $('boardFormation').style.display=special?'none':'';
+  const formationLabel=document.querySelector('label[for="boardFormation"]');if(formationLabel)formationLabel.style.display=special?'none':'';
+  $('templateBoardNote').style.display=special?'block':'none';
+  if(!special){
+   $('boardSize').value=String(size);
+   $('boardFormation').value=boardCols+'x'+boardRows;
+   if(!$('boardFormation').querySelector('option[value="'+boardCols+'x'+boardRows+'"]')){const opt=document.createElement('option');opt.value=boardCols+'x'+boardRows;opt.textContent=boardCols+' × '+boardRows;$('boardFormation').appendChild(opt)}
+  }
   history=[];future=[];selection.clear();clipboard=null;selectStart=null;selectCurrent=null;updateSelectionButtons();updateButtons();renderPalette();updateTools();draw();$('fitBtn').click();
   $('templateStatus').textContent='Loaded "'+designName+'".';
  }catch(error){alert('Could not load template: '+error.message)}
